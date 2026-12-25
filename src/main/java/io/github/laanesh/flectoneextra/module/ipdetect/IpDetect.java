@@ -1,7 +1,7 @@
-package io.github.laanesh.flectoneaddons.module.ipdetect;
+package io.github.laanesh.flectoneextra.module.ipdetect;
 
-import io.github.laanesh.flectoneaddons.config.*;
-import io.github.laanesh.flectoneaddons.service.MessageService;
+import io.github.laanesh.flectoneextra.config.*;
+import io.github.laanesh.flectoneextra.service.MessageService;
 import net.flectone.pulse.FlectonePulse;
 import net.flectone.pulse.annotation.Pulse;
 import net.flectone.pulse.checker.PermissionChecker;

@@ -1,9 +1,9 @@
-package io.github.laanesh.flectoneaddons.module.guest;
+package io.github.laanesh.flectoneextra.module.guest;
 
-import io.github.laanesh.flectoneaddons.config.Permissions;
-import io.github.laanesh.flectoneaddons.config.Settings;
-import io.github.laanesh.flectoneaddons.service.Cooldowns;
-import io.github.laanesh.flectoneaddons.service.MessageService;
+import io.github.laanesh.flectoneextra.config.Permissions;
+import io.github.laanesh.flectoneextra.config.Settings;
+import io.github.laanesh.flectoneextra.service.Cooldowns;
+import io.github.laanesh.flectoneextra.service.MessageService;
 import net.flectone.pulse.service.FPlayerService;
 import org.bukkit.entity.*;
 import org.bukkit.event.*;

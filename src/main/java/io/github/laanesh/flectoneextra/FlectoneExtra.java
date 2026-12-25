@@ -1,10 +1,10 @@
-package io.github.laanesh.flectoneaddons;
+package io.github.laanesh.flectoneextra;
 
-import io.github.laanesh.flectoneaddons.config.*;
-import io.github.laanesh.flectoneaddons.module.guest.*;
-import io.github.laanesh.flectoneaddons.module.interactivechat.InteractiveChat;
-import io.github.laanesh.flectoneaddons.module.ipdetect.*;
-import io.github.laanesh.flectoneaddons.service.*;
+import io.github.laanesh.flectoneextra.config.*;
+import io.github.laanesh.flectoneextra.module.guest.*;
+import io.github.laanesh.flectoneextra.module.interactivechat.InteractiveChat;
+import io.github.laanesh.flectoneextra.module.ipdetect.*;
+import io.github.laanesh.flectoneextra.service.*;
 import net.flectone.pulse.*;
 import net.flectone.pulse.annotation.Addon;
 import net.flectone.pulse.annotation.Pulse;
@@ -31,9 +31,9 @@ import java.util.*;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.logging.Logger;
 
-@Addon(id="flectoneaddons",name="FlectoneAddons",version="2.0.0-SNAPSHOT",authors={"Lanesh"})
-public final class FlectoneAddons implements AddonInitializer, PulseListener {
-    private static final String KEY = "flectoneaddons";
+@Addon(id="flectoneextra",name="Flectone Extra",version="2.0.0-SNAPSHOT",authors={"Lanesh"})
+public final class FlectoneExtra implements AddonInitializer, PulseListener {
+    private static final String KEY = "flectoneextra";
     private AddonConfig<Settings> settings;
     private AddonConfig<Settings.Commands> commands;
     private AddonLocalization<Settings.Texts> texts;
@@ -52,11 +52,12 @@ public final class FlectoneAddons implements AddonInitializer, PulseListener {
     private final Cooldowns reloadCooldown = new Cooldowns(), ipCooldown = new Cooldowns();
     private final AtomicBoolean reloading = new AtomicBoolean();
     private final Object verificationLock = new Object();
-    private final Logger log = Logger.getLogger("FlectoneAddons");
+    private final Logger log = Logger.getLogger("Flectone Extra");
 
     @Override public void onLoad(FlectonePulse pulse) {
         AddonConfigRegistry registry = pulse.get(AddonConfigRegistry.class);
         if (!(pulse.getLoader() instanceof JavaPlugin plugin)) return;
+        NameMigration.migrate(pulse.get(net.flectone.pulse.file.FileFacade.class),plugin.getDataFolder().toPath());
         var legacy = new LegacyMigration(plugin.getDataFolder().toPath().resolveSibling("FlectoneAddons"));
         settings = legacy.exists("config.yml") ? registry.register(AddonFileTarget.CONFIG,KEY,Settings.class,legacy.settings())
                 : registry.registerResource(AddonFileTarget.CONFIG,KEY,Settings.class,"config.yml");
@@ -75,8 +76,8 @@ public final class FlectoneAddons implements AddonInitializer, PulseListener {
         players = pulse.get(FPlayerService.class); permission = pulse.get(PermissionChecker.class);
         scheduler = pulse.get(TaskScheduler.class); messages = new MessageService(pulse,texts);
         Permissions.register(pulse.get(PermissionRegistry.class),permissionOptions.get());
-        // Retain the original verification file. Never overwrite it on migration.
-        verified = new VerifiedPlayers(loader.getDataFolder().toPath().resolveSibling("FlectoneAddons").resolve("verified-players.yml"));
+        // NameMigration copies the original verification file. Never overwrite migrated data.
+        verified = new VerifiedPlayers(loader.getDataFolder().toPath().resolveSibling("FlectoneExtra").resolve("verified-players.yml"));
         try { synchronized (verificationLock) { verified.load(); } }
         catch (Exception ex) { log.severe("Cannot load verification data; addon refused to enable: " + ex.getClass().getSimpleName()); return; }
         generation = new AtomicBoolean(true);
@@ -127,7 +128,7 @@ public final class FlectoneAddons implements AddonInitializer, PulseListener {
         // Use the same native Pulse parser as /flectonepulse: Brigadier otherwise
         // maps Cloud's standard StringParser to client-only string arguments.
         var word = ParserDescriptor.of(pulse.get(SingleMessageParser.class),String.class);
-        registry.registerCommand(manager -> manager.commandBuilder("flectoneaddons","fa","faddons")
+        registry.registerCommand(manager -> manager.commandBuilder("flectoneextra","fe")
                 .permission(Permissions.COMMAND_ACCESS)
                 .required("action",word,SuggestionProvider.blockingStrings((context,input) -> {
                     var options = commands.get();

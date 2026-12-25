@@ -1,6 +1,6 @@
-package io.github.laanesh.flectoneaddons.module.ipdetect;
+package io.github.laanesh.flectoneextra.module.ipdetect;
 
-import io.github.laanesh.flectoneaddons.config.Settings;
+import io.github.laanesh.flectoneextra.config.Settings;
 import java.util.*;
 import java.util.stream.Collectors;
 

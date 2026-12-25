@@ -1,4 +1,4 @@
-package io.github.laanesh.flectoneaddons.service;
+package io.github.laanesh.flectoneextra.service;
 
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;

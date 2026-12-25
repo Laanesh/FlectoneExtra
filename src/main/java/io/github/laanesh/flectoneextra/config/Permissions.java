@@ -1,10 +1,10 @@
-package io.github.laanesh.flectoneaddons.config;
+package io.github.laanesh.flectoneextra.config;
 
 import net.flectone.pulse.config.Permission;
 import net.flectone.pulse.platform.registry.PermissionRegistry;
 
 public final class Permissions {
-    private static final String P = "flectoneaddons.";
+    private static final String P = "flectoneextra.";
     public static final String GUEST = P + "module.guestmode";
     public static final String BYPASS = GUEST + ".bypass";
     public static final String IP = P + "module.ipdetect";

@@ -1,4 +1,4 @@
-package io.github.laanesh.flectoneaddons.module.guest;
+package io.github.laanesh.flectoneextra.module.guest;
 
 import org.bukkit.configuration.file.YamlConfiguration;
 import java.io.IOException;

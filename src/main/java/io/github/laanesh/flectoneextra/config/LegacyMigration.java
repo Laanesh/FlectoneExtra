@@ -1,4 +1,4 @@
-package io.github.laanesh.flectoneaddons.config;
+package io.github.laanesh.flectoneextra.config;
 
 import org.bukkit.configuration.file.YamlConfiguration;
 import net.flectone.pulse.model.value.Sound;
@@ -61,7 +61,7 @@ public final class LegacyMigration {
             for (String key : y.getKeys(true)) {
                 if (!key.endsWith(".type")) continue;
                 String prefix=key.substring(0,key.length()-5);
-                String node=y.getString(prefix+".name");
+                String node=NameMigration.permissionName(y.getString(prefix+".name"));
                 if (!defaults.containsKey(node)) continue;
                 defaults.put(node,Permission.Type.valueOf(y.getString(key,"OP")));
             }
@@ -70,7 +70,8 @@ public final class LegacyMigration {
         if (current != null) {
             var section = current.getConfigurationSection("addons/flectoneaddons/types");
             if (section != null) section.getValues(false).forEach((node,value) -> {
-                if (defaults.containsKey(node)) defaults.put(node,Permission.Type.valueOf(String.valueOf(value)));
+                String migrated=NameMigration.permissionName(node);
+                if (defaults.containsKey(migrated)) defaults.put(migrated,Permission.Type.valueOf(String.valueOf(value)));
             });
 
         }
@@ -151,7 +152,7 @@ public final class LegacyMigration {
                 if (section.isString("player_missing")) messages.put("ip_player_missing",section.getString("player_missing"));
             }
         }
-        messages.replaceAll((key,value) -> pulseColors(value));
+        messages.replaceAll((key,value) -> NameMigration.renameText(pulseColors(value)));
         return Settings.Texts.from(messages);
     }
 }

@@ -1,8 +1,8 @@
-package io.github.laanesh.flectoneaddons.module.interactivechat;
+package io.github.laanesh.flectoneextra.module.interactivechat;
 
-import io.github.laanesh.flectoneaddons.config.Permissions;
-import io.github.laanesh.flectoneaddons.config.Settings;
-import io.github.laanesh.flectoneaddons.service.MessageService;
+import io.github.laanesh.flectoneextra.config.Permissions;
+import io.github.laanesh.flectoneextra.config.Settings;
+import io.github.laanesh.flectoneextra.service.MessageService;
 import net.flectone.pulse.FlectonePulse;
 import net.flectone.pulse.annotation.Pulse;
 import net.flectone.pulse.checker.PermissionChecker;

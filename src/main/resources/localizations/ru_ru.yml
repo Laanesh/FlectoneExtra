@@ -16,9 +16,9 @@ ipdetect:
   usage: "<fcolor:2>/ipcheck <ник>"
   player_missing: "<color:#ff7171>Игрок <fa_player> не найден."
 reload:
-  success: "<color:#98FB98>Конфигурация FlectoneAddons перезагружена."
+  success: "<color:#98FB98>Конфигурация Flectone Extra перезагружена."
 common:
-  usage: "<fcolor:2>/fa reload | /fa verify (add|remove|list) [игрок]"
+  usage: "<fcolor:2>/fe reload | /fe verify (add|remove|list) [игрок]"
   no_permission: "<color:#ff7171>У вас нет прав."
   cooldown: "<color:#ff7171>Подождите <fa_seconds> сек."
   error: "<color:#ff7171>Ошибка операции. Проверьте лог сервера."

@@ -1,6 +1,6 @@
-package io.github.laanesh.flectoneaddons.service;
+package io.github.laanesh.flectoneextra.service;
 
-import io.github.laanesh.flectoneaddons.config.Settings;
+import io.github.laanesh.flectoneextra.config.Settings;
 import net.flectone.pulse.FlectonePulse;
 import net.flectone.pulse.config.AddonLocalization;
 import net.flectone.pulse.constant.ModuleName;

@@ -1,4 +1,4 @@
-package io.github.laanesh.flectoneaddons.module.interactivechat;
+package io.github.laanesh.flectoneextra.module.interactivechat;
 
 import net.flectone.pulse.library.adventure.text.Component;
 import net.flectone.pulse.library.adventure.text.TextComponent;

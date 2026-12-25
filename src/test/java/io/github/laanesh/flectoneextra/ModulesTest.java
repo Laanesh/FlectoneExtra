@@ -1,10 +1,10 @@
-package io.github.laanesh.flectoneaddons;
-import io.github.laanesh.flectoneaddons.config.Settings;
-import io.github.laanesh.flectoneaddons.config.LegacyMigration;
+package io.github.laanesh.flectoneextra;
+import io.github.laanesh.flectoneextra.config.Settings;
+import io.github.laanesh.flectoneextra.config.LegacyMigration;
 import net.flectone.pulse.config.Permission;
-import io.github.laanesh.flectoneaddons.module.ipdetect.IpPrivacy;
-import io.github.laanesh.flectoneaddons.module.guest.VerifiedPlayers;
-import io.github.laanesh.flectoneaddons.service.Cooldowns;
+import io.github.laanesh.flectoneextra.module.ipdetect.IpPrivacy;
+import io.github.laanesh.flectoneextra.module.guest.VerifiedPlayers;
+import io.github.laanesh.flectoneextra.service.Cooldowns;
 import net.flectone.pulse.model.value.Sound;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;

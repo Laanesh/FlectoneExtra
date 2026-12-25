@@ -1,4 +1,4 @@
-package io.github.laanesh.flectoneaddons.config;
+package io.github.laanesh.flectoneextra.config;
 
 import net.flectone.pulse.model.value.Sound;
 import java.util.List;

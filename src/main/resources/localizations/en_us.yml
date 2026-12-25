@@ -16,9 +16,9 @@ ipdetect:
   usage: "<fcolor:2>/ipcheck <player>"
   player_missing: "<color:#ff7171>Player <fa_player> not found."
 reload:
-  success: "<color:#98FB98>FlectoneAddons configuration reloaded."
+  success: "<color:#98FB98>Flectone Extra configuration reloaded."
 common:
-  usage: "<fcolor:2>/fa reload | /fa verify (add|remove|list) [player]"
+  usage: "<fcolor:2>/fe reload | /fe verify (add|remove|list) [player]"
   no_permission: "<color:#ff7171>You do not have permission."
   cooldown: "<color:#ff7171>Wait <fa_seconds> seconds."
   error: "<color:#ff7171>Operation failed. Check the server log."
