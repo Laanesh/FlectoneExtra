@@ -1,0 +1,20 @@
+plugins { id 'java' }
+group = 'io.github.laanesh'
+version = '2.0.0-SNAPSHOT'
+java { toolchain { languageVersion = JavaLanguageVersion.of(25) } }
+repositories {
+    mavenCentral()
+    maven { url = 'https://repo.papermc.io/repository/maven-public/' }
+}
+dependencies {
+    compileOnly 'net.flectone.pulse:api:1.16.0'
+    annotationProcessor 'net.flectone.pulse:api:1.16.0'
+    compileOnly 'io.papermc.paper:paper-api:26.4.1.build.90-beta'
+    compileOnly 'org.apiguardian:apiguardian-api:1.1.2'
+    testImplementation 'net.flectone.pulse:api:1.16.0'
+    testImplementation 'io.papermc.paper:paper-api:26.4.1.build.90-beta'
+    testImplementation 'org.junit.jupiter:junit-jupiter:5.11.4'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+}
+tasks.withType(JavaCompile).configureEach { options.encoding = 'UTF-8' }
+test { useJUnitPlatform() }

@@ -1,2 +1,49 @@
 # FlectoneAddons
-Modular unofficial addons for FlectonePulse
+
+A modular, unofficial addon for [FlectonePulse](https://github.com/Flectone/FlectonePulse), by Lanesh.
+
+## 2.0 development build
+
+- Native FlectonePulse 1.16.0 addon lifecycle, typed config and localizations, command/permission registries.
+- Pulse's component message pipeline, including [ZeroMiniMessage](https://github.com/Flectone/ZeroMiniMessage) when enabled in Pulse. No second MiniMessage instance, legacy serialization bridge, or shaded Pulse API.
+- **GuestMode:** verification, bypass permission, interaction/crafting/drop/pickup/combat/command restrictions, hunger and mob targeting.
+- **IpDetect:** asynchronous same-IP account checks against Pulse's own player database; per-reader blacklist filtering. Shared IPs are not proof that accounts belong to the same person. No raw IPs in alerts, no external database or telemetry added by this addon.
+
+## Requirements
+
+Java 25, FlectonePulse 1.16.0 and a Paper-compatible Bukkit backend. Built against Paper API 26.4.1.
+Verified startup, native addon registration, console commands and reload on Paper 26.4.1 build 90. Leaf 26.4.1 is not publicly available as of December 25, 2026; Leaf runtime and actual multiplayer interactions are not yet verified. Do not treat this snapshot as a stable release.
+
+## Installation / upgrading
+
+1. Stop the server and back up your FlectonePulse and FlectoneAddons data.
+2. Install FlectonePulse 1.16.0. Remove the old FlectoneAddons 1.x **JAR** from `plugins/` but keep its folder.
+3. Put the new addon JAR into `plugins/FlectonePulse/addons/`. This is not a standalone Bukkit plugin.
+4. Start the server. Configuration is under `addons.flectoneaddons` in Pulse's `config.yml`, `command.yml`, `permission.yml`, and `localizations/{en_us,ru_ru}.yml`.
+5. On first startup, legacy 1.x config/command/permission/localization values are used as defaults when present. Existing 2.x entries take precedence. The original `plugins/FlectoneAddons/verified-players.yml` is reused. Keep that folder and review imported settings. Language selection follows Pulse; old `language` settings should be configured in Pulse itself. New templates use `<fa_player>`, `<fa_accounts>`, `<fa_count>` etc.; imported `{player}`-style placeholders are supported. Player values are inserted as components rather than parsed as markup.
+
+## Commands
+
+| Command | Permission |
+|---|---|
+| `/fa verify add <player>` | `flectoneaddons.command.verify` |
+| `/fa verify remove <player>` | `flectoneaddons.command.verify` |
+| `/fa verify list` | `flectoneaddons.command.verify` |
+| `/fa reload` | `flectoneaddons.command.reload` and native Pulse reload-command permission |
+| `/ipcheck <player>` (`/alts`, `/altcheck`) | `flectoneaddons.command.ipcheck` |
+
+`/fa reload` reloads the entire Pulse configuration; `/flectonepulse reload` also reloads the addon. Operators and verified players bypass GuestMode, or grant `flectoneaddons.module.guestmode.bypass`. Staff alerts require `flectoneaddons.module.ipdetect.notify`. Only explicitly trusted staff should receive `flectoneaddons.module.ipdetect.blacklist-bypass`; server console can see full matches if console alerts are enabled. Default bypass is FALSE. Protect access to the console and Pulse's own moderation commands independently.
+
+Allowed guest command labels are exact (including the namespace when applicable). Avoid granting commands that let guests execute other commands or interact with the world.
+
+## Build and tests
+
+```sh
+./gradlew clean build
+```
+
+JAR: `build/libs/FlectoneAddons-2.0.0-SNAPSHOT.jar`.
+
+Automated tests cover per-recipient blacklist filtering, limits, duplicates, unknown addresses, cooldowns, atomic persistence and malformed legacy verification data. For live testing use an isolated server: guest versus verified/OP actions, two players sharing an IP, differing staff permissions, reload, reconnect and restart. Do not use production IP addresses in test fixtures.
+
+This project is independent of Flectone and is not an official FlectonePulse release.

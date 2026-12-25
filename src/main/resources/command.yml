@@ -1,0 +1,15 @@
+reload:
+  enable: true
+  aliases: ["rl"]
+  cooldown: {enable: true, duration: 60}
+  sound: {enable: true, name: "minecraft:entity.experience_orb.pickup"}
+verify:
+  enable: true
+  aliases: ["v"]
+  cooldown: {enable: false, duration: 0}
+  sound: {enable: true, name: "minecraft:entity.player.levelup"}
+ipcheck:
+  enable: true
+  aliases: ["alts", "altcheck"]
+  cooldown: {enable: false, duration: 60}
+  sound: {enable: false}

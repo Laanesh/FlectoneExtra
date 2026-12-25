@@ -1,0 +1,16 @@
+guestmode:
+  enable: true
+  cooldown: {enable: true, duration: 60}
+  allowed_commands: []
+  sound: {enable: false}
+  welcome_message:
+    enable: true
+    sound: {enable: false}
+ipdetect:
+  enable: true
+  max_accounts: 5
+  log_to_console: true
+  blacklist:
+    names: []
+    ips: ["127.0.0.1", "::1"]
+  sound: {enable: false}
