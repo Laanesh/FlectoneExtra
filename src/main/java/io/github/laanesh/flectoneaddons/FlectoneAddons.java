@@ -19,7 +19,8 @@ import net.flectone.pulse.platform.registry.*;
 import net.flectone.pulse.scheduler.TaskScheduler;
 import net.flectone.pulse.service.FPlayerService;
 import net.flectone.pulse.service.SocialService;
-import net.flectone.pulse.library.cloud.cloud.parser.standard.StringParser;
+import net.flectone.pulse.library.cloud.cloud.parser.ParserDescriptor;
+import net.flectone.pulse.parser.string.SingleMessageParser;
 import net.flectone.pulse.library.cloud.cloud.suggestion.SuggestionProvider;
 import org.bukkit.Bukkit;
 import org.bukkit.event.HandlerList;
@@ -114,9 +115,12 @@ public final class FlectoneAddons implements AddonInitializer, PulseListener {
     }
 
     private void registerCommands(CommandRegistry registry) {
+        // Use the same native Pulse parser as /flectonepulse: Brigadier otherwise
+        // maps Cloud's standard StringParser to client-only string arguments.
+        var word = ParserDescriptor.of(pulse.get(SingleMessageParser.class),String.class);
         registry.registerCommand(manager -> manager.commandBuilder("flectoneaddons","fa","faddons")
                 .permission(Permissions.COMMAND_ACCESS)
-                .optional("action",StringParser.stringParser(),SuggestionProvider.blockingStrings((context,input) -> {
+                .required("action",word,SuggestionProvider.blockingStrings((context,input) -> {
                     var options = commands.get();
                     var result = new LinkedHashSet<String>();
                     if (options.verify().enable() && allowed(context.sender(),Permissions.VERIFY)) {
@@ -128,9 +132,9 @@ public final class FlectoneAddons implements AddonInitializer, PulseListener {
                     }
                     return List.copyOf(result);
                 }))
-                .optional("operation",StringParser.stringParser(),SuggestionProvider.blockingStrings((context,input) ->
+                .optional("operation",word,SuggestionProvider.blockingStrings((context,input) ->
                         isVerify(context.sender(),context.<String>optional("action").orElse("")) ? List.of("add","remove","list") : List.of()))
-                .optional("player",StringParser.stringParser(),SuggestionProvider.blockingStrings((context,input) -> {
+                .optional("player",word,SuggestionProvider.blockingStrings((context,input) -> {
                     if (!isVerify(context.sender(),context.<String>optional("action").orElse(""))) return List.of();
                     String operation = context.<String>optional("operation").orElse("");
                     if (operation.equalsIgnoreCase("remove")) return verified.snapshot().values().stream().sorted(String.CASE_INSENSITIVE_ORDER).toList();
@@ -146,7 +150,7 @@ public final class FlectoneAddons implements AddonInitializer, PulseListener {
         var ip = commands.get().ipcheck();
         if (ip.enable()) registry.registerCommand(manager -> manager.commandBuilder("ipcheck",ip.aliases().toArray(String[]::new))
                 .permission(Permissions.IPCHECK)
-                .optional("player",StringParser.stringParser())
+                .optional("player",word)
                 .handler(context -> ipCommand(context.sender(),context.<String>optional("player").orElse(""))));
     }
 
