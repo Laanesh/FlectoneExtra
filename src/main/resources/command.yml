@@ -2,12 +2,12 @@ reload:
   enable: true
   aliases: []
   cooldown: {enable: true, duration: 60}
-  sound: {enable: true, name: "minecraft:entity.experience_orb.pickup"}
+  sound: {enable: false, name: "minecraft:entity.experience_orb.pickup"}
 verify:
   enable: true
   aliases: []
   cooldown: {enable: false, duration: 0}
-  sound: {enable: true, name: "minecraft:entity.player.levelup"}
+  sound: {enable: false, name: "minecraft:entity.player.levelup"}
 ipcheck:
   enable: true
   aliases: ["alts", "altcheck"]

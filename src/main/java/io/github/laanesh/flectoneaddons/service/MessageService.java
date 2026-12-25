@@ -39,6 +39,13 @@ public final class MessageService {
         sender.sendMessage(receiver, pipeline.build(context), false);
     }
     public void send(FPlayer receiver, String key) { send(receiver, key, Map.of()); }
+    /** Formats a trusted locale template using already-built components; user text is never parsed as markup. */
+    public Component render(FPlayer receiver,String key,Map<String,Component> values) {
+        String template=texts.get(receiver).text(key);
+        MessageContext context=MessageContext.builder().module(ModuleName.ADDON).sender(receiver).receiver(receiver).message(template).build();
+        for (var entry : values.entrySet()) context=context.addTagResolver(pipeline.resolver("fa_"+entry.getKey(),entry.getValue()));
+        return pipeline.build(context);
+    }
     public void sound(FPlayer receiver, Sound sound) {
         if (!receiver.isConsole() && sound != null && sound.enable()) {
             sounds.play(Pair.of(sound, null), receiver, receiver);

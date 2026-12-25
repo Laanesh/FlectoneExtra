@@ -51,3 +51,7 @@ JAR: `build/libs/FlectoneAddons-2.0.0-SNAPSHOT.jar`.
 Automated tests cover per-recipient blacklist filtering, limits, duplicates, unknown addresses, cooldowns, atomic persistence and malformed legacy verification data. For live testing use an isolated server: guest versus verified/OP actions, two players sharing an IP, differing staff permissions, reload, reconnect and restart. Do not use production IP addresses in test fixtures.
 
 This project is independent of Flectone and is not an official FlectonePulse release.
+
+## InteractiveChat
+
+Pulse-backed chat attachments: `^item`, `^loc`, `^inv`, `^ec` and `^cursor` (up to five blocks), including local private messages. Inventory links use `/chatview <token>` and are only openable by a recipient of the rendered message. Copies expire after five minutes by default and the in-memory cache is bounded. The viewer is a separate inventory; all clicks and drags are denied, including creative clicks. Locked and ungenerated loot containers are not copied. On servers using third-party region/container protection, restrict `flectoneaddons.module.interactivechat.blockinventory` or disable `block_inventory` unless the protection integration is verified. Cross-backend proxy preview sharing is not supported. Reload and verify sounds default to disabled. The GuestMode welcome remains guest-only.

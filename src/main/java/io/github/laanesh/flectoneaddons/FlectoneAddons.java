@@ -2,6 +2,7 @@ package io.github.laanesh.flectoneaddons;
 
 import io.github.laanesh.flectoneaddons.config.*;
 import io.github.laanesh.flectoneaddons.module.guest.*;
+import io.github.laanesh.flectoneaddons.module.interactivechat.InteractiveChat;
 import io.github.laanesh.flectoneaddons.module.ipdetect.*;
 import io.github.laanesh.flectoneaddons.service.*;
 import net.flectone.pulse.*;
@@ -46,6 +47,7 @@ public final class FlectoneAddons implements AddonInitializer, PulseListener {
     private VerifiedPlayers verified;
     private GuestMode guest;
     private IpDetect ipdetect;
+    private InteractiveChat interactiveChat;
     private AtomicBoolean generation = new AtomicBoolean(false);
     private final Cooldowns reloadCooldown = new Cooldowns(), ipCooldown = new Cooldowns();
     private final AtomicBoolean reloading = new AtomicBoolean();
@@ -88,6 +90,11 @@ public final class FlectoneAddons implements AddonInitializer, PulseListener {
             ListenerRegistry listeners = pulse.get(ListenerRegistry.class);
             listeners.register(this);
             if (settings.get().ipdetect().enable()) listeners.register(ipdetect);
+            var interactive=settings.get().interactiveChat();
+            if(interactive!=null && interactive.enable()) {
+                interactiveChat=new InteractiveChat(pulse,loader,interactive,messages);
+                listeners.register(interactiveChat);
+            }
             registerCommands(pulse.get(CommandRegistry.class));
         } catch (RuntimeException | LinkageError ex) {
             onDisable(); throw ex;
@@ -97,6 +104,7 @@ public final class FlectoneAddons implements AddonInitializer, PulseListener {
     @Override public void onDisable() {
         synchronized (verificationLock) { generation.set(false); }
         if (guest != null) { HandlerList.unregisterAll(guest); guest = null; }
+        if(interactiveChat!=null) { interactiveChat.shutdown(); interactiveChat=null; }
         reloadCooldown.clear(); ipCooldown.clear();
     }
 
@@ -148,6 +156,12 @@ public final class FlectoneAddons implements AddonInitializer, PulseListener {
                 .handler(context -> mainCommand(context.sender(),String.join(" ",
                         context.<String>optional("action").orElse(""),context.<String>optional("operation").orElse(""),
                         context.<String>optional("player").orElse("")).strip())));
+        if(interactiveChat!=null) registry.registerCommand(manager -> manager.commandBuilder("chatview")
+                .permission(Permissions.CHAT_VIEW).required("token",word)
+                .handler(context -> {
+                    var current=interactiveChat;
+                    if(current!=null) current.open(context.sender(),context.<String>get("token"));
+                }));
         var ip = commands.get().ipcheck();
         if (ip.enable()) registry.registerCommand(manager -> manager.commandBuilder("ipcheck",ip.aliases().toArray(String[]::new))
                 .permission(Permissions.IPCHECK)

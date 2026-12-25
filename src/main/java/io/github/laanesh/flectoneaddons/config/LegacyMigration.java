@@ -92,6 +92,21 @@ public final class LegacyMigration {
         try (InputStream stream=LegacyMigration.class.getResourceAsStream("/localizations/"+locale+".yml")) {
             if(stream==null) throw new IOException("Missing default locale "+locale);
             var y=YamlConfiguration.loadConfiguration(new InputStreamReader(stream,StandardCharsets.UTF_8));
+            messages.put("chat_item",y.getString("interactive_chat.item"));
+            messages.put("chat_empty_hand",y.getString("interactive_chat.empty_hand"));
+            messages.put("chat_location",y.getString("interactive_chat.location"));
+            messages.put("chat_inventory",y.getString("interactive_chat.inventory"));
+            messages.put("chat_ender_chest",y.getString("interactive_chat.ender_chest"));
+            messages.put("chat_cursor",y.getString("interactive_chat.cursor"));
+            messages.put("chat_no_block",y.getString("interactive_chat.no_block"));
+            messages.put("chat_view_hover",y.getString("interactive_chat.view_hover"));
+            messages.put("chat_block_hover",y.getString("interactive_chat.block_hover"));
+            messages.put("chat_location_hover",y.getString("interactive_chat.location_hover"));
+            messages.put("chat_inventory_title",y.getString("interactive_chat.inventory_title"));
+            messages.put("chat_ender_title",y.getString("interactive_chat.ender_title"));
+            messages.put("chat_block_title",y.getString("interactive_chat.block_title"));
+            messages.put("chat_expired",y.getString("interactive_chat.expired"));
+            messages.put("chat_unavailable",y.getString("interactive_chat.unavailable"));
             messages.put("guest_blocked",y.getString("guestmode.blocked"));
             messages.put("guest_welcome",y.getString("guestmode.welcome"));
             messages.put("added",y.getString("verify.added"));

@@ -14,3 +14,14 @@ ipdetect:
     names: []
     ips: ["127.0.0.1", "::1"]
   sound: {enable: false}
+interactive_chat:
+  enable: true
+  expire_seconds: 300
+  max_snapshots: 128
+  cursor_range: 5
+  item: true
+  location: true
+  inventory: true
+  ender_chest: true
+  cursor: true
+  block_inventory: true
