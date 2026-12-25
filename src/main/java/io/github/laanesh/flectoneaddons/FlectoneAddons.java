@@ -21,6 +21,7 @@ import net.flectone.pulse.service.FPlayerService;
 import net.flectone.pulse.service.SocialService;
 import net.flectone.pulse.library.cloud.cloud.parser.ParserDescriptor;
 import net.flectone.pulse.parser.string.SingleMessageParser;
+import net.flectone.pulse.parser.player.OfflinePlayerParser;
 import net.flectone.pulse.library.cloud.cloud.suggestion.SuggestionProvider;
 import org.bukkit.Bukkit;
 import org.bukkit.event.HandlerList;
@@ -150,7 +151,7 @@ public final class FlectoneAddons implements AddonInitializer, PulseListener {
         var ip = commands.get().ipcheck();
         if (ip.enable()) registry.registerCommand(manager -> manager.commandBuilder("ipcheck",ip.aliases().toArray(String[]::new))
                 .permission(Permissions.IPCHECK)
-                .optional("player",word)
+                .required("player",ParserDescriptor.of(pulse.get(OfflinePlayerParser.class),String.class))
                 .handler(context -> ipCommand(context.sender(),context.<String>optional("player").orElse(""))));
     }
 

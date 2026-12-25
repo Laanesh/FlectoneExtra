@@ -14,6 +14,15 @@ public record Settings(Guest guestmode, IpDetect ipdetect) {
     }
     public record IpDetect(boolean enable, int maxAccounts, boolean logToConsole, Blacklist blacklist, Sound sound) {}
     public record Commands(Action reload, Action verify, Action ipcheck) {
+        public Commands {
+            reload = withoutAlias(reload,"rl");
+            verify = withoutAlias(verify,"v");
+        }
+        private static Action withoutAlias(Action action,String deprecated) {
+            if (action == null) return null;
+            return new Action(action.enable(),action.aliases().stream().filter(alias -> !alias.equalsIgnoreCase(deprecated)).toList(),
+                    action.cooldown(),action.sound());
+        }
         public record Action(boolean enable, List<String> aliases, Cooldown cooldown, Sound sound) {
             public Action { aliases = List.copyOf(aliases); }
         }

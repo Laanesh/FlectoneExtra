@@ -51,7 +51,7 @@ public final class LegacyMigration {
     }
     public Settings.Commands commands() {
         var y=load("command.yml");
-        return new Settings.Commands(action(y,"reload",List.of("rl"),true),action(y,"verify",List.of("v"),false),
+        return new Settings.Commands(action(y,"reload",List.of(),true),action(y,"verify",List.of(),false),
                 action(y,"ipcheck",List.of("alts","altcheck"),false));
     }
     public Permissions.Options permissionDefaults(Path pulseDirectory) {
