@@ -54,8 +54,8 @@ public final class LegacyMigration {
         return new Settings.Commands(action(y,"reload",List.of("rl"),true),action(y,"verify",List.of("v"),false),
                 action(y,"ipcheck",List.of("alts","altcheck"),false));
     }
-    public Permissions.Options permissionDefaults() {
-        var defaults=new HashMap<>(Permissions.defaults().types());
+    public Permissions.Options permissionDefaults(Path pulseDirectory) {
+        var defaults=new HashMap<>(Permissions.defaultTypes());
         if (exists("permission.yml")) {
             var y=load("permission.yml");
             for (String key : y.getKeys(true)) {
@@ -66,15 +66,52 @@ public final class LegacyMigration {
                 defaults.put(node,Permission.Type.valueOf(y.getString(key,"OP")));
             }
         }
-        return new Permissions.Options(defaults);
+        var current = readCurrent(pulseDirectory.resolve("permission.yml"));
+        if (current != null) {
+            var section = current.getConfigurationSection("addons/flectoneaddons/types");
+            if (section != null) section.getValues(false).forEach((node,value) -> {
+                if (defaults.containsKey(node)) defaults.put(node,Permission.Type.valueOf(String.valueOf(value)));
+            });
+
+        }
+        return Permissions.from(defaults);
     }
-    public Settings.Texts texts(String locale) {
+    private static String pulseColors(String text) {
+        return text.replace("&c","<color:#ff7171>").replace("&a","<color:#98FB98>").replace("&e","<color:#ffd500>").replace("&7","<fcolor:2>").replace("&f","<fcolor:1>").replace("<red>","<color:#ff7171>").replace("</red>","</color>").replace("<green>","<color:#98FB98>").replace("</green>","</color>").replace("<yellow>","<color:#ffd500>").replace("</yellow>","</color>").replace("<gray>","<fcolor:2>").replace("</gray>","</fcolor>").replace("<white>","<fcolor:1>").replace("</white>","</fcolor>");
+    }
+    private static YamlConfiguration readCurrent(Path file) {
+        if (!Files.isRegularFile(file)) return null;
+        try {
+            var yaml = new YamlConfiguration();
+            yaml.options().pathSeparator('/');
+            yaml.load(file.toFile()); return yaml;
+        } catch (Exception ex) { throw new IllegalStateException("Cannot read existing addon settings: "+file.getFileName(),ex); }
+    }
+    public Settings.Texts texts(String locale,Path pulseDirectory) {
         var messages=new HashMap<String,String>();
         try (InputStream stream=LegacyMigration.class.getResourceAsStream("/localizations/"+locale+".yml")) {
             if(stream==null) throw new IOException("Missing default locale "+locale);
             var y=YamlConfiguration.loadConfiguration(new InputStreamReader(stream,StandardCharsets.UTF_8));
-            var section=y.getConfigurationSection("messages");
-            if(section!=null) section.getKeys(false).forEach(key->messages.put(key,section.getString(key)));
+            messages.put("guest_blocked",y.getString("guestmode.blocked"));
+            messages.put("guest_welcome",y.getString("guestmode.welcome"));
+            messages.put("added",y.getString("verify.added"));
+            messages.put("already_verified",y.getString("verify.already_verified"));
+            messages.put("removed",y.getString("verify.removed"));
+            messages.put("not_verified",y.getString("verify.not_verified"));
+            messages.put("list",y.getString("verify.list"));
+            messages.put("list_empty",y.getString("verify.list_empty"));
+            messages.put("player_missing",y.getString("verify.player_missing"));
+            messages.put("ip_alert",y.getString("ipdetect.alert"));
+            messages.put("ip_empty",y.getString("ipdetect.empty"));
+            messages.put("ip_result",y.getString("ipdetect.result"));
+            messages.put("ip_usage",y.getString("ipdetect.usage"));
+            messages.put("ip_player_missing",y.getString("ipdetect.player_missing"));
+            messages.put("reloaded",y.getString("reload.success"));
+            messages.put("usage",y.getString("common.usage"));
+            messages.put("no_permission",y.getString("common.no_permission"));
+            messages.put("cooldown",y.getString("common.cooldown"));
+            messages.put("error",y.getString("common.error"));
+            messages.put("unavailable",y.getString("common.unavailable"));
         } catch(IOException ex) { throw new IllegalStateException("Cannot read localization defaults",ex); }
         String path="localizations/"+locale+".yml";
         if (exists(path)) {
@@ -91,6 +128,15 @@ public final class LegacyMigration {
                     Map.entry("reloaded","command.reload.success"));
             mapping.forEach((newKey,oldKey)-> { if(y.isString(oldKey)) messages.put(newKey,y.getString(oldKey)); });
         }
-        return new Settings.Texts(messages);
+        var current = readCurrent(pulseDirectory.resolve(path));
+        if (current != null) {
+            var section = current.getConfigurationSection("addons/flectoneaddons/messages");
+            if (section != null) {
+                messages.replaceAll((key,value) -> section.getString(key,value));
+                if (section.isString("player_missing")) messages.put("ip_player_missing",section.getString("player_missing"));
+            }
+        }
+        messages.replaceAll((key,value) -> pulseColors(value));
+        return Settings.Texts.from(messages);
     }
 }

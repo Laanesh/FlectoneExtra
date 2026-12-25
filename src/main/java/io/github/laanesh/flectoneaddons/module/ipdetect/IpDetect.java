@@ -72,7 +72,7 @@ public final class IpDetect implements PulseListener {
             }
             FPlayer target = players.getFPlayer(name);
             if (target.isUnknown() || !name.equalsIgnoreCase(target.name())) {
-                messages.send(reader,"player_missing",Map.of("player",name)); return;
+                messages.send(reader,"ip_player_missing",Map.of("player",name)); return;
             }
             var candidates = lookup(target);
             if (!eligible(reader,Permissions.IPCHECK)) return;

@@ -22,6 +22,10 @@ Verified startup, native addon registration, console commands and reload on Pape
 4. Start the server. Configuration is under `addons.flectoneaddons` in Pulse's `config.yml`, `command.yml`, `permission.yml`, and `localizations/{en_us,ru_ru}.yml`.
 5. On first startup, legacy 1.x config/command/permission/localization values are used as defaults when present. Existing 2.x entries take precedence. The original `plugins/FlectoneAddons/verified-players.yml` is reused. Keep that folder and review imported settings. Language selection follows Pulse; old `language` settings should be configured in Pulse itself. New templates use `<fa_player>`, `<fa_accounts>`, `<fa_count>` etc.; imported `{player}`-style placeholders are supported. Player values are inserted as components rather than parsed as markup.
 
+## Configuration layout
+
+The locale is grouped into `guestmode`, `verify`, `ipdetect`, `reload` and `common`. It uses Pulse-style `<fcolor:1>`, `<fcolor:2>` and `<color:#ff7171>`. The permission file groups nodes by module and command, with name/type and nested bypass settings. Existing permission names are stable identifiers; change the type, not the name. The previous flat 2.0 messages and permission types are migrated as defaults; back up files before upgrading.
+
 ## Commands
 
 | Command | Permission |

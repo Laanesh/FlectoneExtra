@@ -18,7 +18,9 @@ import net.flectone.pulse.model.event.player.PlayerQuitEvent;
 import net.flectone.pulse.platform.registry.*;
 import net.flectone.pulse.scheduler.TaskScheduler;
 import net.flectone.pulse.service.FPlayerService;
+import net.flectone.pulse.service.SocialService;
 import net.flectone.pulse.library.cloud.cloud.parser.standard.StringParser;
+import net.flectone.pulse.library.cloud.cloud.suggestion.SuggestionProvider;
 import org.bukkit.Bukkit;
 import org.bukkit.event.HandlerList;
 import org.bukkit.plugin.java.JavaPlugin;
@@ -56,9 +58,9 @@ public final class FlectoneAddons implements AddonInitializer, PulseListener {
                 : registry.registerResource(AddonFileTarget.CONFIG,KEY,Settings.class,"config.yml");
         commands = legacy.exists("command.yml") ? registry.register(AddonFileTarget.COMMAND,KEY,Settings.Commands.class,legacy.commands())
                 : registry.registerResource(AddonFileTarget.COMMAND,KEY,Settings.Commands.class,"command.yml");
-        permissionOptions = registry.register(AddonFileTarget.PERMISSION,KEY,Permissions.Options.class,legacy.permissionDefaults());
+        permissionOptions = registry.register(AddonFileTarget.PERMISSION,KEY,Permissions.Options.class,legacy.permissionDefaults(plugin.getDataFolder().toPath()));
         texts = registry.registerLocalization(KEY,Settings.Texts.class,
-                Map.of("en_us",legacy.texts("en_us"),"ru_ru",legacy.texts("ru_ru")));
+                Map.of("en_us",legacy.texts("en_us",plugin.getDataFolder().toPath()),"ru_ru",legacy.texts("ru_ru",plugin.getDataFolder().toPath())));
     }
 
     @Override public void onEnable(FlectonePulse pulse) {
@@ -114,13 +116,44 @@ public final class FlectoneAddons implements AddonInitializer, PulseListener {
     private void registerCommands(CommandRegistry registry) {
         registry.registerCommand(manager -> manager.commandBuilder("flectoneaddons","fa","faddons")
                 .permission(Permissions.COMMAND_ACCESS)
-                .optional("args",StringParser.greedyStringParser())
-                .handler(context -> mainCommand(context.sender(), context.<String>optional("args").orElse(""))));
+                .optional("action",StringParser.stringParser(),SuggestionProvider.blockingStrings((context,input) -> {
+                    var options = commands.get();
+                    var result = new LinkedHashSet<String>();
+                    if (options.verify().enable() && allowed(context.sender(),Permissions.VERIFY)) {
+                        result.add("verify"); result.addAll(options.verify().aliases());
+                    }
+                    if (options.reload().enable() && allowed(context.sender(),Permissions.RELOAD)
+                            && (context.sender().isConsole() || allowed(context.sender(),"flectonepulse.module.command.flectonepulse"))) {
+                        result.add("reload"); result.addAll(options.reload().aliases());
+                    }
+                    return List.copyOf(result);
+                }))
+                .optional("operation",StringParser.stringParser(),SuggestionProvider.blockingStrings((context,input) ->
+                        isVerify(context.sender(),context.<String>optional("action").orElse("")) ? List.of("add","remove","list") : List.of()))
+                .optional("player",StringParser.stringParser(),SuggestionProvider.blockingStrings((context,input) -> {
+                    if (!isVerify(context.sender(),context.<String>optional("action").orElse(""))) return List.of();
+                    String operation = context.<String>optional("operation").orElse("");
+                    if (operation.equalsIgnoreCase("remove")) return verified.snapshot().values().stream().sorted(String.CASE_INSENSITIVE_ORDER).toList();
+                    if (operation.equalsIgnoreCase("add")) return players.getOnlineFPlayers().stream()
+                            .filter(player -> !player.isUnknown() && !player.isConsole())
+                            .filter(player -> pulse.get(SocialService.class).canSeeVanished(player,context.sender()))
+                            .map(FPlayer::name).sorted(String.CASE_INSENSITIVE_ORDER).toList();
+                    return List.of();
+                }))
+                .handler(context -> mainCommand(context.sender(),String.join(" ",
+                        context.<String>optional("action").orElse(""),context.<String>optional("operation").orElse(""),
+                        context.<String>optional("player").orElse("")).strip())));
         var ip = commands.get().ipcheck();
         if (ip.enable()) registry.registerCommand(manager -> manager.commandBuilder("ipcheck",ip.aliases().toArray(String[]::new))
                 .permission(Permissions.IPCHECK)
                 .optional("player",StringParser.stringParser())
                 .handler(context -> ipCommand(context.sender(),context.<String>optional("player").orElse(""))));
+    }
+
+    private boolean isVerify(FPlayer sender,String action) {
+        var verify = commands.get().verify();
+        return generation.get() && verify.enable() && allowed(sender,Permissions.VERIFY)
+                && (action.equalsIgnoreCase("verify") || verify.aliases().stream().anyMatch(alias -> alias.equalsIgnoreCase(action)));
     }
 
     private boolean check(FPlayer sender, String node) {

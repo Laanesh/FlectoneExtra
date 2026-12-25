@@ -1,5 +1,7 @@
 package io.github.laanesh.flectoneaddons;
 import io.github.laanesh.flectoneaddons.config.Settings;
+import io.github.laanesh.flectoneaddons.config.LegacyMigration;
+import net.flectone.pulse.config.Permission;
 import io.github.laanesh.flectoneaddons.module.ipdetect.IpPrivacy;
 import io.github.laanesh.flectoneaddons.module.guest.VerifiedPlayers;
 import io.github.laanesh.flectoneaddons.service.Cooldowns;
@@ -53,6 +55,34 @@ class ModulesTest {
         var fresh=new VerifiedPlayers(path); fresh.load();
         assertFalse(fresh.contains(id)); assertTrue(fresh.contains(newId));
         assertEquals(Map.of(newId,"Alex"),fresh.snapshot());
+    }
+    @Test void flatPermissionAndLocaleMigrationPreserveOverrides() throws Exception {
+        Path current = Files.createDirectories(temp.resolve("pulse"));
+        Files.writeString(current.resolve("permission.yml"),"""
+                addons:
+                  flectoneaddons:
+                    types:
+                      flectoneaddons.command: FALSE
+                      flectoneaddons.command.verify: TRUE
+                      flectoneaddons.command.reload.cooldown.bypass: FALSE
+                """.replace(": FALSE",": \"FALSE\"").replace(": TRUE",": \"TRUE\""));
+        Path locales = Files.createDirectories(current.resolve("localizations"));
+        Files.writeString(locales.resolve("ru_ru.yml"),"""
+                addons:
+                  flectoneaddons:
+                    messages:
+                      added: "<green>{player} ok"
+                      ip_empty: "&7nothing"
+                """);
+        var migration = new LegacyMigration(temp.resolve("legacy"));
+        var permissions = migration.permissionDefaults(current);
+        assertEquals(Permission.Type.FALSE,permissions.command().type());
+        assertEquals(Permission.Type.TRUE,permissions.command().verify().type());
+        assertEquals(Permission.Type.FALSE,permissions.command().reload().cooldownBypass().type());
+        var texts = migration.texts("ru_ru",current);
+        assertEquals("<color:#98FB98>{player} ok",texts.verify().added());
+        assertEquals("<fcolor:2>nothing",texts.ipdetect().empty());
+        assertNotNull(texts.verify().list());
     }
     @Test void invalidStoreFailsWithoutDestroyingIt() throws Exception {
         Path path=temp.resolve("verified-players.yml");

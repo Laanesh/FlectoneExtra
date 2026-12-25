@@ -16,10 +16,13 @@ public final class Permissions {
     public static final String IPCHECK = P + "command.ipcheck";
     public static final String RELOAD_COOLDOWN = RELOAD + ".cooldown.bypass";
     public static final String IPCHECK_COOLDOWN = IPCHECK + ".cooldown.bypass";
-    public record Options(java.util.Map<String, Permission.Type> types) {
-        public Options { types = java.util.Map.copyOf(types); }
-    }
-    public static Options defaults() {
+    public record Node(String name, Permission.Type type) {}
+    public record Guestmode(String name, Permission.Type type, Node bypass) {}
+    public record Ipdetect(String name, Permission.Type type, Node notification, Node blacklistBypass) {}
+    public record Action(String name, Permission.Type type, Node cooldownBypass) {}
+    public record Command(String name, Permission.Type type, Node access, Node verify, Action ipcheck, Action reload) {}
+    public record Options(Node module, Guestmode guestmode, Ipdetect ipdetect, Command command) {}
+    public static java.util.Map<String,Permission.Type> defaultTypes() {
         var types = new java.util.LinkedHashMap<String,Permission.Type>();
         types.put(P + "module", Permission.Type.TRUE);
         types.put(GUEST, Permission.Type.TRUE);
@@ -32,10 +35,26 @@ public final class Permissions {
         for (String p : new String[]{RELOAD, VERIFY, IPCHECK, RELOAD_COOLDOWN, IPCHECK_COOLDOWN}) {
             types.put(p, Permission.Type.OP);
         }
-        return new Options(types);
+        return types;
+    }
+    public static Options from(java.util.Map<String, Permission.Type> types) {
+        java.util.function.Function<String,Node> node = key -> new Node(key,types.get(key));
+        return new Options(node.apply(P+"module"),new Guestmode(GUEST,types.get(GUEST),node.apply(BYPASS)),
+                new Ipdetect(IP,types.get(IP),node.apply(NOTIFY),node.apply(BLACKLIST_BYPASS)),
+                new Command(P+"command",types.get(P+"command"),node.apply(COMMAND_ACCESS),node.apply(VERIFY),
+                        new Action(IPCHECK,types.get(IPCHECK),node.apply(IPCHECK_COOLDOWN)),
+                        new Action(RELOAD,types.get(RELOAD),node.apply(RELOAD_COOLDOWN))));
     }
     public static void register(PermissionRegistry registry, Options options) {
-        defaults().types().forEach((node,type) -> registry.register(node,options.types().getOrDefault(node,type)));
+        var g=options.guestmode(); var i=options.ipdetect(); var c=options.command();
+        registry.register(P+"module",options.module().type());
+        registry.register(GUEST,g.type()); registry.register(BYPASS,g.bypass().type());
+        registry.register(IP,i.type()); registry.register(NOTIFY,i.notification().type());
+        registry.register(BLACKLIST_BYPASS,i.blacklistBypass().type());
+        registry.register(P+"command",c.type()); registry.register(COMMAND_ACCESS,c.access().type());
+        registry.register(VERIFY,c.verify().type()); registry.register(IPCHECK,c.ipcheck().type());
+        registry.register(IPCHECK_COOLDOWN,c.ipcheck().cooldownBypass().type());
+        registry.register(RELOAD,c.reload().type()); registry.register(RELOAD_COOLDOWN,c.reload().cooldownBypass().type());
     }
     private Permissions() {}
 }
